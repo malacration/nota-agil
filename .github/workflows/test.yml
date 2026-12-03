@@ -50,22 +50,32 @@ jobs:
           restore-keys: |
             dependency-check-data-${{ runner.os }}-
 
-      - name: Check dependencies for vulnerabilities
-        id: dependency_check
+      # 1) Update the NVD data on its own. A failure here fails the job and never writes the cache.
+      - name: Update dependency-check NVD data
+        id: nvd-update
         run: |
           if [ -z "$NVD_API_KEY" ]; then unset NVD_API_KEY; fi
-          ./gradlew dependencyCheckAnalyze
+          ./gradlew dependencyCheckUpdate
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      # Saved even when the gate fails (actions/cache only saves on success). A report on disk means the
-      # NVD update and the analysis completed, so a partially downloaded database is never cached.
+      # 2) Save only after a complete update, without an exact hit, and only on the default branch
+      #    (push to main / schedule / dispatch): PR caches are not visible to other PRs and the weekly
+      #    key is immutable, so a partial database must never take it.
       - name: Save dependency-check data
-        if: ${{ always() && steps.dc_cache.outputs.cache-hit != 'true' && hashFiles('build/reports/dependency-check-report.json') != '' }}
+        if: >-
+          ${{ steps.nvd-update.outcome == 'success'
+          && steps.dc_cache.outputs.cache-hit != 'true'
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         uses: actions/cache/save@v4
         with:
           path: ~/.gradle/dependency-check-data
           key: dependency-check-data-${{ runner.os }}-${{ steps.dc_week.outputs.week }}
+
+      # 3) CVSS >= 7 gate on the already updated data (no second update).
+      - name: Check dependencies for vulnerabilities
+        id: dependency_check
+        run: ./gradlew dependencyCheckAnalyze -PnvdAutoUpdate=false
 
       - name: Upload dependency vulnerability report
         if: ${{ always() && steps.dependency_check.outcome != 'skipped' }}
