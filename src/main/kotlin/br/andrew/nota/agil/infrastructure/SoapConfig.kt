@@ -23,6 +23,8 @@ class SoapConfig(val envrioment : SoftExpertEnvrioment) {
     private val log = LoggerFactory.getLogger(SoapConfig::class.java)
 
     init {
+        // Antes de qualquer stub: o HTTPSender do Axis grava cabecalhos (Authorization) em DEBUG.
+        AxisTransportLogGuard.install()
         val key = envrioment.apiKey()
         require(key == null || key.none { it == '\r' || it == '\n' }) {
             "soft.expert.authorization/softexpert.api.authorization contem quebra de linha"
