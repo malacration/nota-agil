@@ -2,13 +2,19 @@ name: Teste e Relatorio de cobertura
 
 on:
   pull_request:
+  # Default-branch runs seed the NVD cache: caches written by PR refs are not visible to other PRs.
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  teste:
-    environment: homologation
+  # Security gates run in their own job so a failing scan never skips the tests below.
+  security:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout sources
@@ -35,8 +41,9 @@ jobs:
         id: dc_week
         run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache dependency-check data
-        uses: actions/cache@v4
+      - name: Restore dependency-check data
+        id: dc_cache
+        uses: actions/cache/restore@v4
         with:
           path: ~/.gradle/dependency-check-data
           key: dependency-check-data-${{ runner.os }}-${{ steps.dc_week.outputs.week }}
@@ -51,6 +58,15 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
+      # Saved even when the gate fails (actions/cache only saves on success). A report on disk means the
+      # NVD update and the analysis completed, so a partially downloaded database is never cached.
+      - name: Save dependency-check data
+        if: ${{ always() && steps.dc_cache.outputs.cache-hit != 'true' && hashFiles('build/reports/dependency-check-report.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-${{ steps.dc_week.outputs.week }}
+
       - name: Upload dependency vulnerability report
         if: ${{ always() && steps.dependency_check.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
@@ -59,6 +75,23 @@ jobs:
           path: build/reports/dependency-check-report.*
           if-no-files-found: warn
           retention-days: 50
+
+  teste:
+    if: ${{ github.event_name != 'schedule' }}
+    environment: homologation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build with Gradle
         run: ./gradlew test
