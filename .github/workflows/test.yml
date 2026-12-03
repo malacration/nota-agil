@@ -3,6 +3,9 @@ name: Teste e Relatorio de cobertura
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   teste:
     environment: homologation
@@ -10,13 +13,52 @@ jobs:
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
+
+      - name: Check for secrets
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          exit-code: '1'
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: 21
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Compute dependency-check cache week
+        id: dc_week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dependency-check data
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-${{ steps.dc_week.outputs.week }}
+          restore-keys: |
+            dependency-check-data-${{ runner.os }}-
+
+      - name: Check dependencies for vulnerabilities
+        id: dependency_check
+        run: |
+          if [ -z "$NVD_API_KEY" ]; then unset NVD_API_KEY; fi
+          ./gradlew dependencyCheckAnalyze
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+      - name: Upload dependency vulnerability report
+        if: ${{ always() && steps.dependency_check.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: build/reports/dependency-check-report.*
+          if-no-files-found: warn
+          retention-days: 50
+
       - name: Build with Gradle
         run: ./gradlew test
-
