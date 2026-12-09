@@ -55,7 +55,8 @@ jobs:
         id: nvd-update
         run: |
           if [ -z "$NVD_API_KEY" ]; then unset NVD_API_KEY; fi
-          ./gradlew dependencyCheckUpdate
+          # The Gradle daemon's default 512 MiB heap thrashes on the NVD data; CI-only setting.
+          ./gradlew dependencyCheckUpdate -Dorg.gradle.jvmargs=-Xmx3g
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
@@ -75,7 +76,8 @@ jobs:
       # 3) CVSS >= 7 gate on the already updated data (no second update).
       - name: Check dependencies for vulnerabilities
         id: dependency_check
-        run: ./gradlew dependencyCheckAnalyze -PnvdAutoUpdate=false
+        # The Gradle daemon's default 512 MiB heap thrashes on the NVD data; CI-only setting.
+        run: ./gradlew dependencyCheckAnalyze -PnvdAutoUpdate=false -Dorg.gradle.jvmargs=-Xmx3g
 
       - name: Upload dependency vulnerability report
         if: ${{ always() && steps.dependency_check.outcome != 'skipped' }}
