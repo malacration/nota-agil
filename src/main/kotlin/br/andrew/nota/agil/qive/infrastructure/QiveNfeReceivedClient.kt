@@ -2,11 +2,11 @@ package br.andrew.nota.agil.qive.infrastructure
 
 import br.andrew.nota.agil.qive.interfaces.ReceivedResponse
 import br.andrew.nota.agil.qive.model.NotaProdutos
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
 import java.time.ZoneOffset
 import java.util.Date
 

@@ -1,13 +1,13 @@
 package br.andrew.nota.agil.qive.infrastructure
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class QiveNfeReceivedParserTest {
 
-    private val parser = QiveNfeReceivedParser(jacksonObjectMapper())
+    private val parser = QiveNfeReceivedParser(JacksonMappers.kotlin())
 
     @Test
     fun `deve ignorar transportadora enviada como array vazio`() {

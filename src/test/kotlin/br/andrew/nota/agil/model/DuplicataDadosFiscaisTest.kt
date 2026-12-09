@@ -1,11 +1,11 @@
 package br.andrew.nota.agil.model
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.model.erp.RegistrarConsultaErpRequest
 import br.andrew.nota.agil.qive.model.NotaProdutos
 import br.andrew.nota.agil.qive.model.NotaServico
 import br.andrew.nota.agil.softexpert.service.WorkFlowEnvrioment
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -17,7 +17,7 @@ import java.util.Date
 /** Dados ficticios: CNPJs, chaves e numeros nao correspondem a documentos reais. */
 class DuplicataDadosFiscaisTest {
 
-    private val mapper = jacksonObjectMapper()
+    private val mapper = JacksonMappers.kotlin()
     private val chave44 = "11261098765432000100550020000001231123456780"
     private val chave50 = "1100205" + "1" + "2" + "98765432000100" + "2600000001234" + "2611" + "123456789" + "0"
 

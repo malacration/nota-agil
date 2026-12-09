@@ -1,16 +1,16 @@
 package br.andrew.nota.agil.controllers
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.model.tasks.*
 import br.andrew.nota.agil.qive.interfaces.QiveApiClient
 import br.andrew.nota.agil.repository.TaskRepository
 import br.andrew.nota.agil.services.TaskService
 import br.andrew.nota.agil.support.anyValue as any
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.*
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
@@ -21,7 +21,7 @@ class TasksControllerTest {
     private val mvc = MockMvcBuilders.standaloneSetup(TasksController(mock(TaskRepository::class.java), worker,
         mock(QiveApiClient::class.java), mongo))
         .setCustomArgumentResolvers(PageableHandlerMethodArgumentResolver())
-        .setMessageConverters(MappingJackson2HttpMessageConverter(ObjectMapper().findAndRegisterModules())).build()
+        .setMessageConverters(JacksonJsonHttpMessageConverter(JacksonMappers.kotlin())).build()
 
     @Test
     fun `listagem existente deve retornar tipos antigos e ERP na mesma pagina`() {

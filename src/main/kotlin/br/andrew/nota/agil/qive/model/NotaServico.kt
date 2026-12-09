@@ -4,7 +4,8 @@ import br.andrew.nota.agil.model.Duplicata
 import br.andrew.nota.agil.model.TipoDuplicata
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.databind.JsonNode
+import br.andrew.nota.agil.infrastructure.json.asTextJackson2
+import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -48,7 +49,7 @@ data class NotaServico(
     fun getSerie(): String? =
         xml?.nfse?.infNfse?.declaracaoPrestacaoServico?.infDeclaracaoPrestacaoServico?.rps
             ?.path("IdentificacaoRps")?.path("Serie")
-            ?.takeIf { it.isValueNode }?.asText()?.trim()?.takeIf { it.isNotEmpty() }
+            ?.takeIf { it.isValueNode }?.asTextJackson2()?.trim()?.takeIf { it.isNotEmpty() }
 
     fun getChaveAcesso(): String? =
         id.takeIf { it.isNotBlank() }

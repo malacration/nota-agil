@@ -11,8 +11,6 @@ import br.andrew.nota.agil.softexpert.service.WorkFlowService
 import br.andrew.nota.agil.softexpert.service.SoftExpertConsultaService
 import br.andrew.nota.agil.softexpert.infrastructure.interfaces.WorkflowDetails
 import br.andrew.wsdl.workflow.NewWorkflowEditDataResponseType
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.KotlinModule
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping

@@ -13,7 +13,9 @@ import org.springframework.web.filter.CorsFilter
 
 @Configuration
 class CorsConfig(
-    @Value("\${cors.origins:http://localhost:4200}") private val corsOrigins: List<String> = emptyList()
+    // Sem valor padrao no construtor: o Spring 7 recusa @Configuration Kotlin com parametro default
+    // (proxy CGLIB). O padrao fica no proprio @Value.
+    @Value("\${cors.origins:http://localhost:4200}") private val corsOrigins: List<String>
 ) {
 
     private val allowedOriginPatterns = buildList {

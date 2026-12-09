@@ -1,5 +1,6 @@
 package br.andrew.nota.agil.erp.sap
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.model.Duplicata
 import br.andrew.nota.agil.model.TipoDuplicata
 import br.andrew.nota.agil.model.erp.RegistrarConsultaErpRequest
@@ -16,8 +17,7 @@ import br.andrew.nota.agil.qive.interfaces.controllers.Nfe
 import br.andrew.nota.agil.qive.interfaces.controllers.Nfse
 import br.andrew.nota.agil.qive.model.NotaServico
 import br.andrew.nota.agil.repository.TaskRepository
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -265,7 +265,7 @@ class DadosFiscaisNotaResolverTest {
 
     private fun resposta(nota: NotaServico) = ReceivedResponse(listOf(nota), null, 1, null, Status(200, "OK"))
 
-    private fun notaQive(id: String, serie: String): NotaServico = jacksonObjectMapper().readValue(
+    private fun notaQive(id: String, serie: String): NotaServico = JacksonMappers.kotlin().readValue(
         """{"id":"qive-id-1","xml":{"Nfse":{"InfNfse":{"@attributes":{"Id":"$id"},"Numero":"2600000001234",
            "DeclaracaoPrestacaoServico":{"InfDeclaracaoPrestacaoServico":{"Rps":{"IdentificacaoRps":{"Numero":"7","Serie":"$serie"}}}}}}}}""",
     )
