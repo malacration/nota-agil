@@ -29,7 +29,7 @@ dependencyCheck {
 	failOnError = true
 	skipTestGroups = false
 	formats = listOf("HTML", "JSON")
-	// So falsos positivos de CPE, cada um justificado no proprio arquivo.
+	// Falsos positivos de CPE e a supressao temporaria do Axis 1.4 (expira em 2027-01-05), justificados no proprio arquivo.
 	suppressionFile = "config/dependency-check-suppressions.xml"
 	System.getenv("NVD_API_KEY")?.takeIf { it.isNotBlank() }?.let { nvd.apiKey = it }
 	// CI updates the NVD data in its own step (dependencyCheckUpdate) and analyzes with
