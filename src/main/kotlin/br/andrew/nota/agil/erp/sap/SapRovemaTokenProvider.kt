@@ -1,5 +1,6 @@
 package br.andrew.nota.agil.erp.sap
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.infrastructure.security.SegurancaDesativada
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
@@ -96,6 +97,8 @@ class SapRovemaTokenProvider internal constructor(
         private val log = LoggerFactory.getLogger(SapRovemaTokenProvider::class.java)
 
         fun criarRestClient(properties: SapContasPagarProperties): RestClient = RestClient.builder()
+            // JSON como no Jackson 2 (Spring 6); ver JacksonMappers.
+            .configureMessageConverters(JacksonMappers::clientConverters)
             .requestFactory(SimpleClientHttpRequestFactory().apply {
                 setConnectTimeout(Duration.ofSeconds(properties.connectTimeoutSeconds.toLong()))
                 setReadTimeout(Duration.ofSeconds(properties.readTimeoutSeconds.toLong()))

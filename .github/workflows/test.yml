@@ -2,21 +2,108 @@ name: Teste e Relatorio de cobertura
 
 on:
   pull_request:
+  # Default-branch runs seed the NVD cache: caches written by PR refs are not visible to other PRs.
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  teste:
-    environment: homologation
+  # Security gates run in their own job so a failing scan never skips the tests below.
+  security:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
+
+      - name: Check for secrets
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          exit-code: '1'
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: 21
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Compute dependency-check cache week
+        id: dc_week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore dependency-check data
+        id: dc_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-${{ steps.dc_week.outputs.week }}
+          restore-keys: |
+            dependency-check-data-${{ runner.os }}-
+
+      # 1) Update the NVD data on its own. A failure here fails the job and never writes the cache.
+      - name: Update dependency-check NVD data
+        id: nvd-update
+        run: |
+          if [ -z "$NVD_API_KEY" ]; then unset NVD_API_KEY; fi
+          # The Gradle daemon's default 512 MiB heap thrashes on the NVD data; CI-only setting.
+          ./gradlew dependencyCheckUpdate -Dorg.gradle.jvmargs=-Xmx3g
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+      # 2) Save only after a complete update, without an exact hit, and only on the default branch
+      #    (push to main / schedule / dispatch): PR caches are not visible to other PRs and the weekly
+      #    key is immutable, so a partial database must never take it.
+      - name: Save dependency-check data
+        if: >-
+          ${{ steps.nvd-update.outcome == 'success'
+          && steps.dc_cache.outputs.cache-hit != 'true'
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-data-${{ runner.os }}-${{ steps.dc_week.outputs.week }}
+
+      # 3) CVSS >= 7 gate on the already updated data (no second update).
+      - name: Check dependencies for vulnerabilities
+        id: dependency_check
+        # The Gradle daemon's default 512 MiB heap thrashes on the NVD data; CI-only setting.
+        run: ./gradlew dependencyCheckAnalyze -PnvdAutoUpdate=false -Dorg.gradle.jvmargs=-Xmx3g
+
+      - name: Upload dependency vulnerability report
+        if: ${{ always() && steps.dependency_check.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: build/reports/dependency-check-report.*
+          if-no-files-found: warn
+          retention-days: 50
+
+  teste:
+    if: ${{ github.event_name != 'schedule' }}
+    environment: homologation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build with Gradle
         run: ./gradlew test
-

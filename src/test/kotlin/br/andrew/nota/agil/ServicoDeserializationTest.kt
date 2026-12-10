@@ -1,15 +1,15 @@
 package br.andrew.nota.agil
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.qive.model.NotaServico
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.module.kotlin.readValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class ServicoDeserializationTest {
 
-    private val mapper = jacksonObjectMapper()
+    private val mapper = JacksonMappers.kotlin()
 
     @Test
     fun `deve ignorar campos municipais nao utilizados`() {

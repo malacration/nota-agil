@@ -1,5 +1,6 @@
 package br.andrew.nota.agil.qive.infrastructure
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.qive.interfaces.QiveApiClient
 import br.andrew.nota.agil.qive.interfaces.controllers.Company
 import br.andrew.nota.agil.qive.interfaces.controllers.Cte
@@ -24,6 +25,8 @@ class QiveWebClientConfig {
     fun arquiveiRest(props: QiveConfiguration): RestClient =
         RestClient.builder()
             .baseUrl(props.url)
+            // JSON como no Jackson 2 (Spring 6); ver JacksonMappers.
+            .configureMessageConverters(JacksonMappers::clientConverters)
             .defaultHeaders { h ->
                 h.accept = listOf(MediaType.APPLICATION_JSON)
                 h.contentType = MediaType.APPLICATION_JSON

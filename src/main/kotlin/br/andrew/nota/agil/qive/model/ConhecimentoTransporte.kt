@@ -4,8 +4,9 @@ import br.andrew.nota.agil.model.Duplicata
 import br.andrew.nota.agil.model.TipoDuplicata
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
+import br.andrew.nota.agil.infrastructure.json.asTextJackson2
+import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -127,8 +128,8 @@ data class ConhecimentoTransporte(
         return when {
             node.isObject && node.has("xml") -> extractPayload(node.get("xml"))
             node.isObject -> node
-            node.isTextual -> {
-                val value = node.asText().trim()
+            node.isString -> {
+                val value = node.asTextJackson2().trim()
                 if (value.startsWith("{") || value.startsWith("[")) {
                     val parsed = runCatching { MAPPER.readTree(value) }.getOrNull()
                     extractPayload(parsed)
@@ -169,7 +170,7 @@ data class ConhecimentoTransporte(
             current = current.path(segment)
             if (current.isMissingNode || current.isNull) return null
         }
-        return current.asText().takeIf { it.isNotBlank() }
+        return current.asTextJackson2().takeIf { it.isNotBlank() }
     }
 
     private fun textAt(node: JsonNode?, first: String, index: Int, last: String): String? {
@@ -178,11 +179,11 @@ data class ConhecimentoTransporte(
             ?.path(index)
             ?.path(last)
             ?: return null
-        return target.asText().takeIf { it.isNotBlank() }
+        return target.asTextJackson2().takeIf { it.isNotBlank() }
     }
 
     companion object {
-        private val MAPPER = jacksonObjectMapper()
+        private val MAPPER = JacksonMappers.kotlin()
     }
 }
 

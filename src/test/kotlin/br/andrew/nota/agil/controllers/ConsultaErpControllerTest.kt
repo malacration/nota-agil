@@ -1,9 +1,8 @@
 package br.andrew.nota.agil.controllers
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.model.erp.*
 import br.andrew.nota.agil.services.ConsultaErpService
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.KotlinModule
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentCaptor
@@ -11,7 +10,7 @@ import br.andrew.nota.agil.support.anyValue as any
 import org.mockito.Mockito.*
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
@@ -23,9 +22,9 @@ import org.springframework.data.domain.PageRequest
 
 class ConsultaErpControllerTest {
     private val service = mock(ConsultaErpService::class.java)
-    private val json = ObjectMapper().findAndRegisterModules().registerModule(KotlinModule.Builder().build())
+    private val json = JacksonMappers.kotlin()
     private val mvc: MockMvc = MockMvcBuilders.standaloneSetup(ConsultaErpController(service))
-        .setMessageConverters(MappingJackson2HttpMessageConverter(json)).build()
+        .setMessageConverters(JacksonJsonHttpMessageConverter(json)).build()
     private val body = """
         {"workflowId":"FXP-NA001","solicitacaoId":"baixa-1",
          "cpfcnpjtomador":"12345678000190","cnpjprestador":"98765432000100",

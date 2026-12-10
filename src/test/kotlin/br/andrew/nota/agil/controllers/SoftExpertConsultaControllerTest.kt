@@ -1,16 +1,15 @@
 package br.andrew.nota.agil.controllers
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.controllers.handler.SoftExpertConsultaExceptionHandler
 import br.andrew.nota.agil.softexpert.infrastructure.ApiException
 import br.andrew.nota.agil.softexpert.infrastructure.interfaces.*
 import br.andrew.nota.agil.softexpert.service.SoftExpertConsultaService
 import br.andrew.nota.agil.softexpert.service.WorkFlowService
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.KotlinModule
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.*
 import org.springframework.http.HttpStatus
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
@@ -23,7 +22,7 @@ class SoftExpertConsultaControllerTest {
         WorkflowController(mock(WorkFlowService::class.java), SoftexpertApiClient(workflow), consulta),
         SoftExpertUsuarioController(consulta),
     ).setControllerAdvice(SoftExpertConsultaExceptionHandler())
-        .setMessageConverters(MappingJackson2HttpMessageConverter(ObjectMapper().registerModule(KotlinModule.Builder().build())))
+        .setMessageConverters(JacksonJsonHttpMessageConverter(JacksonMappers.kotlin()))
         .build()
 
     @Test

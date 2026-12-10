@@ -1,8 +1,8 @@
 package br.andrew.nota.agil
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.model.TipoDuplicata
 import br.andrew.nota.agil.qive.model.ConhecimentoTransporte
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -356,7 +356,7 @@ class ConhecimentoTransporteTest {
                 "        }\n" +
                 "      }\n" +
                 "    }"
-        val xml = jacksonObjectMapper().readTree(json.trimIndent())
+        val xml = JacksonMappers.kotlin().readTree(json.trimIndent())
 
         val cte = ConhecimentoTransporte(
             id = "11260154984461000175570010001741451001439303",
@@ -590,7 +590,7 @@ class ConhecimentoTransporteTest {
                 "  }\n" +
                 "}"
 
-        val xml = jacksonObjectMapper().readTree(jsonToma.trimIndent())
+        val xml = JacksonMappers.kotlin().readTree(jsonToma.trimIndent())
         val cte = ConhecimentoTransporte(
             id = "11260205925052000516570010000012101387979859",
             xml = xml,
@@ -812,7 +812,7 @@ class ConhecimentoTransporteTest {
                 "  }\n" +
                 "}"
 
-        val xml = jacksonObjectMapper().readTree(json.trimIndent())
+        val xml = JacksonMappers.kotlin().readTree(json.trimIndent())
         val cte = ConhecimentoTransporte(
             id = "11260205925052000516570010000012101387979859",
             xml = xml,
@@ -1070,7 +1070,7 @@ class ConhecimentoTransporteTest {
                 "      }\n" +
                 "    }"
 
-        val xml = jacksonObjectMapper().readTree(json.trimIndent())
+        val xml = JacksonMappers.kotlin().readTree(json.trimIndent())
         val cte = ConhecimentoTransporte(
             id = "11260250990361000109570010000000021866587552",
             xml = xml,

@@ -1,5 +1,6 @@
 package br.andrew.nota.agil.controllers
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.erp.*
 import br.andrew.nota.agil.erp.sap.SapConsultaErpClient
 import br.andrew.nota.agil.model.Company
@@ -7,12 +8,10 @@ import br.andrew.nota.agil.model.erp.*
 import br.andrew.nota.agil.qive.interfaces.QiveApiClient
 import br.andrew.nota.agil.repository.CompanyRepository
 import br.andrew.nota.agil.support.anyValue as any
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.KotlinModule
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.*
 import org.springframework.http.MediaType
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
@@ -37,7 +36,7 @@ class CompanysControllerTest {
 
     private fun mvc(clients: List<ConsultaErpClient> = listOf(implemented, DealerConsultaErpClient())) =
         MockMvcBuilders.standaloneSetup(CompanysController(repository, qive, CatalogoConsultaErp(clients), publisher, mock(br.andrew.nota.agil.services.FiliaisErpService::class.java)))
-            .setMessageConverters(MappingJackson2HttpMessageConverter(ObjectMapper().registerModule(KotlinModule.Builder().build())))
+            .setMessageConverters(JacksonJsonHttpMessageConverter(JacksonMappers.kotlin()))
             .build()
 
     @Test

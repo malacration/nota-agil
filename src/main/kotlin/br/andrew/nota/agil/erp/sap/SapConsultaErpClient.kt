@@ -1,5 +1,6 @@
 package br.andrew.nota.agil.erp.sap
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.erp.ConsultaErpClient
 import br.andrew.nota.agil.model.erp.Erp
 import br.andrew.nota.agil.model.erp.RegistrarConsultaErpRequest
@@ -218,6 +219,8 @@ class SapConsultaErpClient internal constructor(
         private fun BigDecimal?.dinheiro(): String? = this?.setScale(2, RoundingMode.HALF_UP)?.toPlainString()
 
         fun criarRestClient(properties: SapContasPagarProperties): RestClient = RestClient.builder()
+            // JSON como no Jackson 2 (Spring 6); ver JacksonMappers.
+            .configureMessageConverters(JacksonMappers::clientConverters)
             .requestFactory(SimpleClientHttpRequestFactory().apply {
                 setConnectTimeout(Duration.ofSeconds(properties.connectTimeoutSeconds.toLong()))
                 setReadTimeout(Duration.ofSeconds(properties.readTimeoutSeconds.toLong()))

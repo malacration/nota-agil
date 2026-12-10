@@ -1,5 +1,6 @@
 package br.andrew.nota.agil.softexpert.infrastructure
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.softexpert.infrastructure.SoftExpertConfiguration
 import br.andrew.nota.agil.softexpert.infrastructure.interfaces.SoftexpertApiClient
 import br.andrew.nota.agil.softexpert.infrastructure.interfaces.Workflow
@@ -32,6 +33,8 @@ class SoftexpertWebClientConfig {
     fun softexpertRest(props: SoftExpertConfiguration): RestClient =
         RestClient.builder()
             .baseUrl(props.url)
+            // JSON como no Jackson 2 (Spring 6); ver JacksonMappers.
+            .configureMessageConverters(JacksonMappers::clientConverters)
             .defaultHeaders { h ->
                 h.accept = listOf(MediaType.APPLICATION_JSON)
                 h.contentType = MediaType.APPLICATION_JSON

@@ -1,5 +1,6 @@
 package br.andrew.nota.agil.erp.dealer
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.erp.sap.SapContasPagarProperties
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
@@ -67,7 +68,7 @@ class DealerleniumClient internal constructor(
     @Autowired
     constructor(properties: DealerleniumProperties, sap: SapContasPagarProperties) : this(
         properties, sap,
-        RestClient.builder().requestFactory(SimpleClientHttpRequestFactory().apply {
+        RestClient.builder().configureMessageConverters(JacksonMappers::clientConverters).requestFactory(SimpleClientHttpRequestFactory().apply {
             setConnectTimeout(Duration.ofSeconds(properties.connectTimeoutSeconds.toLong()))
             setReadTimeout(Duration.ofSeconds(properties.readTimeoutSeconds.toLong()))
         }).build(),

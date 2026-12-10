@@ -1,18 +1,18 @@
 package br.andrew.nota.agil
 
+import br.andrew.nota.agil.infrastructure.json.JacksonMappers
 import br.andrew.nota.agil.qive.interfaces.ReceivedResponse
 import br.andrew.nota.agil.qive.model.NotaProdutos
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.DeserializationFeature
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class NotaProdutosReceivedResponseDeserializationTest {
 
-    private val mapper = jacksonObjectMapper()
-        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+    private val mapper = JacksonMappers.kotlin().rebuild()
+        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build()
 
     private fun readFixture(path: String): String =
         checkNotNull(javaClass.getResource(path)) { "Fixture nao encontrada: $path" }
