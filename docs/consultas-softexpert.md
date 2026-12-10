@@ -81,8 +81,25 @@ Utiliza as propriedades ja existentes:
 - `softexpert.api.authorization`: API Key enviada diretamente em `Authorization`, inclusive
   nas consultas SOAP. Nao acrescentar `Bearer` se o valor atual nao o utiliza.
 
-Nao ha novas credenciais. Os clientes de consulta usam a base REST configurada;
-as integracoes SOAP anteriores continuam com sua configuracao propria.
+Nao ha novas credenciais. Os clientes de consulta usam a base REST configurada.
+
+### SOAP Axis (criacao de workflow/documento)
+
+Os stubs Axis de `wf_ws.php` e `dc_ws.php` (`SoapConfig`) tambem autenticam pela API Key:
+o SoftExpert passou a exigir MFA e o HTTP Basic (`soft.expert.user`/`soft.expert.password`)
+deixou de funcionar. Regras:
+
+- `soft.expert.authorization` (variavel `SOFT_EXPERT_AUTHORIZATION`): opcional; quando ausente,
+  usa `softexpert.api.authorization` (`SOFTEXPERT_API_AUTHORIZATION`), a mesma API Key do REST.
+- Com chave: envia `Authorization: <chave>` (sem `Bearer`) e nao usa HTTP Basic.
+- Chave vazia (por exemplo `SOFT_EXPERT_AUTHORIZATION=` definido vazio): volta ao HTTP Basic com
+  `soft.expert.user`/`soft.expert.password`, que nao tem mais valores padrao.
+- O log de inicializacao informa o modo ativo, nunca o valor da chave.
+- O `HTTPSender` do Axis 1.4 grava a requisicao HTTP completa (com `Authorization`) em DEBUG.
+  `AxisTransportLogGuard` troca, no codigo, o logger desse transporte por um que descarta DEBUG/TRACE,
+  entao ligar DEBUG no root, em `org.apache.axis` ou pelo actuator nao expoe a chave nem o Basic.
+- A URL vem do `soap:address` do WSDL (`/apigateway/se/ws/...`); `soft.expert.host` (ou
+  `softexpert.api.url`) troca apenas esquema/host/porta, e so troca o caminho se tiver um.
 
 Parametros invalidos retornam `400`. Falhas logicas SOAP de usuario sao mapeadas por
 codigo: `12` para `404`, `56` para `400` e `71` para `403`. Outras falhas, SOAP Fault,
