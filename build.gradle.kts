@@ -5,7 +5,6 @@ plugins {
 	kotlin("plugin.spring") version "2.4.21"
 	id("org.springframework.boot") version "4.2.0"
 	id("io.spring.dependency-management") version "1.1.7"
-	id("org.owasp.dependencycheck") version "12.2.2"
 }
 
 group = "br.andrew"
@@ -20,21 +19,6 @@ java {
 
 repositories {
 	mavenCentral()
-}
-
-// Dependency vulnerability gate (same policy as sap-rovema): fails on CVSS >= 7.
-// NVD API key is optional and comes from the NVD_API_KEY env var (CI secret).
-dependencyCheck {
-	failBuildOnCVSS = 7.0f
-	failOnError = true
-	skipTestGroups = false
-	formats = listOf("HTML", "JSON")
-	// Falsos positivos de CPE e a supressao temporaria do Axis 1.4 (expira em 2027-01-05), justificados no proprio arquivo.
-	suppressionFile = "config/dependency-check-suppressions.xml"
-	System.getenv("NVD_API_KEY")?.takeIf { it.isNotBlank() }?.let { nvd.apiKey = it }
-	// CI updates the NVD data in its own step (dependencyCheckUpdate) and analyzes with
-	// -PnvdAutoUpdate=false, so the cache is only saved after a complete update.
-	providers.gradleProperty("nvdAutoUpdate").orNull?.let { autoUpdate = it.toBoolean() }
 }
 
 dependencies {
@@ -87,7 +71,7 @@ kotlin {
 
 // O plugin Kotlin cria a kotlinAbiValidationCompatClasspath (validacao de ABI, nao usada aqui) com
 // kotlin-build-tools-impl "strictly 2.4.0", versao com CVE-2026-53914 (corrigida na 2.4.20). Nao vai
-// para o jar, mas o dependency-check analisa a configuracao; alinhamos com o compilador do projeto.
+// para o jar, mas entra no grafo de dependencias enviado ao GitHub; alinhamos com o compilador do projeto.
 configurations.matching { it.name == "kotlinAbiValidationCompatClasspath" }.configureEach {
 	resolutionStrategy.dependencySubstitution {
 		listOf("kotlin-build-tools-impl", "kotlin-build-tools-cri-impl", "kotlin-compiler-runner").forEach {
